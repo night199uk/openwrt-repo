@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlink Offshore OpenWrt Packages</title>
+<style>
+	:root {
+		color-scheme: light dark;
+		--bg: #eef4f8;
+		--card: #ffffff;
+		--text: #17222c;
+		--muted: #52606d;
+		--border: #d7e2ea;
+		--accent: #075985;
+		--accent-soft: #e0f2fe;
+		--warn-bg: #fff7e6;
+		--warn-border: #d97706;
+		--code-bg: #0f172a;
+		--code-text: #e2e8f0;
+		--ok: #166534;
+		--exp: #9a3412;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--bg: #0b1220;
+			--card: #162033;
+			--text: #edf2f7;
+			--muted: #b8c4d4;
+			--border: #2b3a50;
+			--accent: #7dd3fc;
+			--accent-soft: #0c2a3d;
+			--warn-bg: #33270f;
+			--warn-border: #f59e0b;
+			--code-bg: #070d18;
+			--code-text: #e2e8f0;
+			--ok: #86efac;
+			--exp: #fdba74;
+		}
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		padding: 2rem 1rem 4rem;
+		background: var(--bg);
+		color: var(--text);
+		font: 17px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	}
+	main { max-width: 960px; margin: 0 auto; }
+	h1, h2, h3 { line-height: 1.2; }
+	h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 5vw, 3rem); }
+	h2 { margin: 2.4rem 0 .8rem; font-size: 1.55rem; }
+	h3 { margin: 1.6rem 0 .5rem; font-size: 1.15rem; }
+	p { margin: .7rem 0; }
+	a { color: var(--accent); }
+	.hero {
+		padding: 2.2rem 1.5rem;
+		background: linear-gradient(135deg, #0c4a6e, #0e7490);
+		color: #f0f9ff;
+		border-radius: 16px;
+		box-shadow: 0 14px 40px rgba(8, 47, 73, .25);
+	}
+	.hero h1 { color: #ffffff; }
+	.hero p { color: #dbeafe; max-width: 760px; }
+	.hero-top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+	.hero-copy { flex: 1 1 520px; min-width: 0; }
+	.bmc-wrap {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding-top: .25rem;
+	}
+	@media (max-width: 640px) {
+		.bmc-wrap {
+			width: 100%;
+			justify-content: flex-start;
+			padding-top: 0;
+		}
+	}
+	.tagline { font-size: 1.2rem; font-weight: 600; }
+	.version { margin-top: 1rem; font-size: .9rem; opacity: .8; }
+	.card {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		padding: 1.25rem 1.45rem;
+		margin: 1.2rem 0;
+		box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
+	}
+	.recommended {
+		border: 2px solid var(--accent);
+		background: linear-gradient(180deg, var(--card), var(--accent-soft));
+	}
+	.recommended h2 { margin-top: .45rem; }
+	.pill {
+		display: inline-block;
+		background: var(--accent-soft);
+		color: var(--accent);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		padding: .18rem .65rem;
+		font-size: .78rem;
+		font-weight: 700;
+		letter-spacing: .04em;
+		text-transform: uppercase;
+	}
+	.button-link {
+		display: inline-flex;
+		align-items: center;
+		gap: .45rem;
+		background: #0e7490;
+		color: #ffffff;
+		text-decoration: none;
+		border-radius: 9px;
+		padding: .72rem 1rem;
+		font-weight: 700;
+	}
+	.button-link:hover { background: #155e75; }
+	.benefits {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+	.benefit {
+		background: var(--accent-soft);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		padding: 1rem;
+	}
+	.benefit strong { display: block; margin-bottom: .35rem; }
+	.screenshot { margin: 0; }
+	.screenshot a { display: block; }
+	.screenshot img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 12px;
+		border: 1px solid var(--border);
+		box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+	}
+	.screenshot figcaption {
+		margin-top: .65rem;
+		color: var(--muted);
+		font-size: .9rem;
+		text-align: center;
+	}
+	.warn {
+		background: var(--warn-bg);
+		border: 1px solid var(--warn-border);
+		border-radius: 10px;
+		padding: .9rem 1.1rem;
+		margin: 1rem 0;
+	}
+	.note {
+		background: var(--accent-soft);
+		border-left: 4px solid var(--accent);
+		border-radius: 6px;
+		padding: .85rem 1rem;
+		margin: 1rem 0;
+	}
+	table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+	th, td { text-align: left; padding: .7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+	th { color: var(--muted); font-weight: 600; }
+	.ok { color: var(--ok); font-weight: 700; }
+	.exp { color: var(--exp); font-weight: 700; }
+	.no { color: #b91c1c; font-weight: 700; }
+	code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+	.inline-code {
+		background: var(--accent-soft);
+		padding: .12em .35em;
+		border-radius: 4px;
+	}
+	.code-wrap { position: relative; margin: 1rem 0; }
+	pre {
+		margin: 0;
+		padding: 1rem 1.1rem;
+		padding-right: 5.5rem;
+		background: var(--code-bg);
+		color: var(--code-text);
+		border-radius: 10px;
+		overflow-x: auto;
+		white-space: pre;
+		font-size: .95rem;
+		line-height: 1.5;
+	}
+	pre code { color: inherit; }
+	.copy-btn {
+		position: absolute;
+		top: .65rem;
+		right: .65rem;
+		border: 1px solid #64748b;
+		background: #1e293b;
+		color: #e2e8f0;
+		border-radius: 7px;
+		padding: .35rem .6rem;
+		font: inherit;
+		font-size: .82rem;
+		cursor: pointer;
+	}
+	.copy-btn:hover { background: #334155; }
+	details {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		padding: .85rem 1rem;
+		margin: .8rem 0;
+	}
+	summary {
+		cursor: pointer;
+		font-weight: 700;
+		font-size: 1.05rem;
+	}
+	details[open] { padding-bottom: 1rem; }
+	summary::marker { color: var(--accent); }
+	ol, ul { padding-left: 1.35rem; }
+	li { margin: .35rem 0; }
+	.small { font-size: .92rem; color: var(--muted); }
+	.footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+	<header class="hero">
+		<div class="hero-top">
+			<div class="hero-copy">
+				<h1>OpenWrt packages for the boat</h1>
+				<p class="tagline">Ocean Mode and SignalK router telemetry.</p>
+			</div>
+			<div class="bmc-wrap">
+				<script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="night199uk" data-color="#FFDD00" data-emoji="" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+			</div>
+		</div>
+		<p>One signed package repository for our OpenWrt projects. Install Ocean Mode to save data offshore, or the SignalK Router Bridge to publish router telemetry to your boat's SignalK server.</p>
+		<p class="version">Packages: @PACKAGE_VERSION@</p>
+	</header>
+
+	<section class="card">
+		<span class="pill">Packages</span>
+		<h2>Packages in this repository</h2>
+		<table>
+			<tr><th>Package</th><th>Purpose</th><th>Version</th><th>Architecture</th></tr>
+			@PACKAGE_ROWS@
+		</table>
+		<p class="small">Install only the packages that match your router and OpenWrt release. Ocean Mode is architecture-independent; the SignalK Router Bridge requires an <span class="inline-code">aarch64_generic</span> router.</p>
+	</section>
+
+	<section class="card">
+		<span class="pill">Community</span>
+		<h2>Need a service or found a bug?</h2>
+		<p>Tell us what you need. Open an issue on GitHub to request a new site or domain for Ocean Mode, or to report a problem.</p>
+		<p>
+			<a class="button-link" href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">
+				Open the Ocean Mode issue tracker <span aria-hidden="true">→</span>
+			</a>
+		</p>
+		<p class="small">Please include your router model, your OpenWrt version, and what you were trying to do. That helps us fix issues faster.</p>
+	</section>
+
+	<section class="card recommended">
+		<span class="pill">Recommended hardware</span>
+		<h2>Routers we recommend</h2>
+		<p>We currently recommend <strong>GL.iNet</strong> routers for Ocean Mode. They are cost-effective, highly configurable, and many models are based on OpenWrt.</p>
+		<ul>
+			<li><strong>GL.iNet</strong> — practical travel and marine routers with flexible OpenWrt-based firmware.</li>
+		</ul>
+		<p>
+			<a class="button-link" href="https://www.gl-inet.com/" target="_blank" rel="sponsored noopener noreferrer">
+				Explore GL.iNet routers <span aria-hidden="true">→</span>
+			</a>
+		</p>
+		<p class="small">
+			<strong>Using another OpenWrt router?</strong>
+			Ocean Mode is designed to work on any OpenWrt-enabled router, not only GL.iNet.
+			If you test it on a different model, please
+			<a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">open an issue</a>
+			or
+			<a href="mailto:chris+starlink@problem-child.org?subject=Ocean%20Mode%20router%20feedback&amp;body=Router%20model%3A%0AOpenWrt%20version%3A%0AWhat%20worked%3A%0AWhat%20did%20not%20work%3A">send us feedback</a>
+			with the router model and OpenWrt version so we can add it to the supported list.
+		</p>
+	</section>
+
+	<section class="card">
+		<h2>Why sailors use Ocean Mode</h2>
+		<p>Satellite data is expensive and slow. Ocean Mode helps by stopping everything you do not need, so the services you do need stay usable.</p>
+		<div class="benefits">
+			<div class="benefit">
+				<strong>Save data</strong>
+				Background updates, syncing, and distracting apps are blocked when Ocean Mode is on.
+			</div>
+			<div class="benefit">
+				<strong>Keep essentials working</strong>
+				Choose weather, charts, safety, and messaging services before you leave the dock.
+			</div>
+			<div class="benefit">
+				<strong>One switch</strong>
+				Turn Ocean Mode on when you are offshore being billed per GB, and off when you return.
+			</div>
+			<div class="benefit">
+				<strong>Peace of mind</strong>
+				Your normal router settings are saved and restored when Ocean Mode is turned off.
+			</div>
+			<div class="benefit">
+				<strong>Your own services</strong>
+				Add extra domain names to the Custom Domains list if something you need is missing, or
+				<a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">request it on GitHub</a>.
+			</div>
+		</div>
+	</section>
+
+	<section class="card">
+		<h2>What it looks like</h2>
+		<figure class="screenshot">
+			<a href="/assets/ocean-mode-settings.png" target="_blank" rel="noopener">
+				<img src="/assets/ocean-mode-settings.png" alt="Ocean Mode settings in the LuCI web interface, showing the main Ocean Mode switch and grouped service checkboxes." loading="lazy" decoding="async">
+			</a>
+			<figcaption>Ocean Mode settings in the router’s web interface. Click the image to enlarge it.</figcaption>
+		</figure>
+	</section>
+
+	<section class="card">
+		<span class="pill">SignalK</span>
+		<h2>SignalK Router Bridge</h2>
+		<p>Publishes CPU load, memory, uptime, and per-interface throughput from the router to a SignalK server as SignalK deltas. It discovers SignalK by mDNS or uses a URL you provide, and supports the SignalK access-request flow.</p>
+		<p><strong>Architecture:</strong> <span class="inline-code">aarch64_generic</span> only. After adding the feed below, install it with <span class="inline-code">apk add luci-app-signalk</span> or <span class="inline-code">opkg install luci-app-signalk</span>.</p>
+		<p class="small">The SignalK server must allow device access requests, or you can paste an existing read/write token into the LuCI form.</p>
+	</section>
+
+	<section class="card">
+		<h2>Before you start</h2>
+		<ul>
+			<li>You need the administrator password for your router.</li>
+			<li>You need a working internet connection to install the package.</li>
+			<li>You should be able to log in to the router and turn Ocean Mode off again.</li>
+			<li>Test Ocean Mode at the dock before relying on it offshore.</li>
+		</ul>
+		<div class="warn">
+			<strong>Not comfortable with router settings?</strong>
+			Ask the person or company that supplied your router, or a technical friend, to help with the installation. Do not guess: installing the wrong package can interrupt your connection.
+		</div>
+	</section>
+
+	<h2>Step 1: Find your OpenWrt version</h2>
+	<p>This tells you which install instructions to use.</p>
+	<ol>
+		<li>Open your router’s admin page in a web browser. Common addresses are <span class="inline-code">http://192.168.1.1</span> or <span class="inline-code">http://192.168.8.1</span>.</li>
+		<li>Log in with the router administrator password.</li>
+		<li>If you see the standard OpenWrt interface, open <strong>Status → Overview</strong> or <strong>System → System</strong> and look for the OpenWrt version near the top.</li>
+		<li>Write down the first two numbers, for example <strong>25.12</strong>, <strong>24.10</strong>, <strong>23.05</strong>, or <strong>22.03</strong>.</li>
+	</ol>
+	<div class="note">
+		<strong>Using a GL.iNet router?</strong>
+		If you see the GL.iNet admin panel instead of the standard OpenWrt screen, you likely have GL.iNet stock firmware based on OpenWrt 21.02. Choose the <strong>GL.iNet stock 21.02</strong> option below. It is experimental, so test it carefully.
+	</div>
+	<p class="small">If you cannot find the version, stop here and ask for help. Choosing the wrong installer for your version can stop your router from working correctly.</p>
+
+	<h2>Step 2: Choose your version</h2>
+	<table>
+		<tr><th>What you see</th><th>Choose this option</th></tr>
+		<tr><td>OpenWrt 25.12 or newer</td><td><strong>OpenWrt 25.12 or newer</strong></td></tr>
+		<tr><td>Development snapshot</td><td><strong>OpenWrt 25.12 or newer</strong>, using the snapshot feed</td></tr>
+		<tr><td>OpenWrt 24.10</td><td><strong>OpenWrt 24.10</strong></td></tr>
+		<tr><td>OpenWrt 23.05</td><td><strong>OpenWrt 23.05</strong></td></tr>
+		<tr><td>OpenWrt 22.03</td><td><strong>OpenWrt 22.03</strong></td></tr>
+		<tr><td>GL.iNet stock firmware (21.02)</td><td><strong>GL.iNet stock 21.02</strong> (experimental)</td></tr>
+		<tr><td>Standard OpenWrt 21.02</td><td><strong>Ask for help before installing</strong> (not currently tested)</td></tr>
+		<tr><td>Anything older, or you are unsure</td><td><strong>Ask for help before installing</strong></td></tr>
+	</table>
+
+	<h2>Step 3: Install your packages</h2>
+	<p>Open the matching section below. Copy the whole command block and paste it into your router’s terminal.</p>
+	<div class="note">
+		<strong>SignalK Router Bridge:</strong> the commands below install Ocean Mode. After adding the same feed, install SignalK on an <span class="inline-code">aarch64_generic</span> router with <span class="inline-code">apk add luci-app-signalk</span> or <span class="inline-code">opkg install luci-app-signalk</span>.
+	</div>
+	<div class="note">
+		<strong>How do I open the router terminal?</strong>
+		This is the technical part of the installation. If you do not know how to connect to your router’s command line, ask your router supplier or a technical friend for help.
+	</div>
+
+	<details open>
+		<summary>OpenWrt 25.12 or newer</summary>
+		<p>This is the current OpenWrt release. Use this if your version starts with 25.12 or a newer number.</p>
+		<div class="code-wrap">
+<pre><code>wget -O /etc/apk/keys/starlink-ocean-mode.pem \
+  https://starlink.problem-child.org/keys/apk.pem
+mkdir -p /etc/apk/repositories.d
+echo 'https://starlink.problem-child.org/25.12/apk/packages.adb' \
+  &gt;&gt; /etc/apk/repositories.d/customfeeds.list
+apk update
+apk add luci-app-ocean-mode</code></pre>
+		</div>
+		<p class="small">Development snapshot users: use <span class="inline-code">/snapshot/apk/packages.adb</span> instead of <span class="inline-code">/25.12/apk/packages.adb</span>.</p>
+	</details>
+
+	<details>
+		<summary>OpenWrt 24.10</summary>
+		<p>Use this if your router shows OpenWrt 24.10.</p>
+		<div class="code-wrap">
+<pre><code>wget -O /tmp/opkg.pub https://starlink.problem-child.org/keys/opkg.pub
+mkdir -p /etc/opkg/keys
+cp /tmp/opkg.pub /etc/opkg/keys/@OPKG_FINGERPRINT@
+echo 'src/gz ocean_mode https://starlink.problem-child.org/24.10/opkg' \
+  &gt;&gt; /etc/opkg/customfeeds.conf
+opkg update
+opkg install luci-app-ocean-mode</code></pre>
+		</div>
+	</details>
+
+	<details>
+		<summary>OpenWrt 23.05</summary>
+		<p>Use this if your router shows OpenWrt 23.05.</p>
+		<div class="code-wrap">
+<pre><code>wget -O /tmp/opkg.pub https://starlink.problem-child.org/keys/opkg.pub
+mkdir -p /etc/opkg/keys
+cp /tmp/opkg.pub /etc/opkg/keys/@OPKG_FINGERPRINT@
+echo 'src/gz ocean_mode https://starlink.problem-child.org/23.05/opkg' \
+  &gt;&gt; /etc/opkg/customfeeds.conf
+opkg update
+opkg install luci-app-ocean-mode</code></pre>
+		</div>
+	</details>
+
+	<details>
+		<summary>OpenWrt 22.03</summary>
+		<p>Use this if your router shows OpenWrt 22.03.</p>
+		<div class="code-wrap">
+<pre><code>wget -O /tmp/opkg.pub https://starlink.problem-child.org/keys/opkg.pub
+mkdir -p /etc/opkg/keys
+cp /tmp/opkg.pub /etc/opkg/keys/@OPKG_FINGERPRINT@
+echo 'src/gz ocean_mode https://starlink.problem-child.org/22.03/opkg' \
+  &gt;&gt; /etc/opkg/customfeeds.conf
+opkg update
+opkg install luci-app-ocean-mode</code></pre>
+		</div>
+	</details>
+
+	<details>
+		<summary>GL.iNet stock 21.02 (experimental)</summary>
+		<div class="warn">
+			GL.iNet stock firmware is a customized version of OpenWrt 21.02. This installer is experimental on that firmware. Test it carefully and make sure you can restore access to the router before relying on it offshore.
+		</div>
+		<div class="code-wrap">
+<pre><code>wget -O /tmp/opkg.pub https://starlink.problem-child.org/keys/opkg.pub
+mkdir -p /etc/opkg/keys
+cp /tmp/opkg.pub /etc/opkg/keys/@OPKG_FINGERPRINT@
+echo 'src/gz ocean_mode https://starlink.problem-child.org/21.02-glinet/opkg' \
+  &gt;&gt; /etc/opkg/customfeeds.conf
+opkg update
+opkg install luci-app-ocean-mode</code></pre>
+		</div>
+	</details>
+
+	<h2>Step 4: Turn on Ocean Mode</h2>
+	<ol>
+		<li>Open your router’s admin page again.</li>
+		<li>Go to <strong>Services → Ocean Mode</strong>.</li>
+		<li>Turn on <strong>Ocean Mode</strong>.</li>
+		<li>Tick the services you need: weather, charts, safety, messaging, and so on.</li>
+		<li>Click <strong>Save &amp; Apply</strong>.</li>
+		<li>If a service you need is missing, add its domain name under <strong>Custom Domains</strong>.</li>
+		<li>Test the apps you rely on. If something essential is still missing, turn Ocean Mode off, add the service or domain, and turn it back on.</li>
+	</ol>
+	<div class="warn">
+		<strong>When Ocean Mode is on:</strong>
+		websites and apps you did not select will stop working. That is intentional. It is how Ocean Mode saves data.
+	</div>
+
+	<h2>Using Ocean Mode day to day</h2>
+	<ul>
+		<li><strong>Leaving the dock:</strong> turn Ocean Mode on after you have checked the weather and downloaded your charts.</li>
+		<li><strong>At anchor or in port:</strong> turn Ocean Mode off when you need normal internet again.</li>
+		<li><strong>Important:</strong> do a quick test at the dock before you leave. Make sure the weather, charts, and messaging services you rely on still work.</li>
+		<li>The router’s firewall page will show a warning while Ocean Mode is on. That is normal.</li>
+	</ul>
+
+	<h2>If something goes wrong</h2>
+	<ul>
+		<li><strong>You cannot reach a website:</strong> it may not be on your selected list. Turn Ocean Mode off and check.</li>
+		<li><strong>You need to update Ocean Mode:</strong> turn Ocean Mode off first. While it is on, the router blocks the update server to save data.</li>
+		<li><strong>You cannot log in to the router:</strong> use the router’s normal recovery method or ask for help. Do not reinstall firmware unless you are sure what you are doing.</li>
+		<li><strong>You are not sure which version you have:</strong> stop and ask before installing.</li>
+		<li><strong>Something is broken or a service is missing:</strong> <a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a> and include your router model, OpenWrt version, and what you tried.</li>
+	</ul>
+
+	<h2>Keeping Ocean Mode up to date</h2>
+	<p>To update later, turn Ocean Mode off, then run the matching update command:</p>
+	<details>
+		<summary>OpenWrt 25.12 or newer</summary>
+		<div class="code-wrap">
+<pre><code>apk update
+apk add --upgrade luci-app-ocean-mode</code></pre>
+		</div>
+	</details>
+	<details>
+		<summary>OpenWrt 24.10 and earlier</summary>
+		<div class="code-wrap">
+<pre><code>opkg update
+opkg upgrade luci-app-ocean-mode</code></pre>
+		</div>
+	</details>
+
+	<h2>Advanced information</h2>
+	<p class="small">This section is for advanced users and installers. Most people do not need it.</p>
+	<details>
+		<summary>Repository addresses and signing keys</summary>
+		<ul>
+			<li>APK feed: <span class="inline-code">https://starlink.problem-child.org/25.12/apk/packages.adb</span></li>
+			<li>Snapshot APK feed: <span class="inline-code">https://starlink.problem-child.org/snapshot/apk/packages.adb</span></li>
+			<li>OPKG feed for 24.10: <span class="inline-code">https://starlink.problem-child.org/24.10/opkg</span></li>
+			<li>OPKG feed for 23.05: <span class="inline-code">https://starlink.problem-child.org/23.05/opkg</span></li>
+			<li>OPKG feed for 22.03: <span class="inline-code">https://starlink.problem-child.org/22.03/opkg</span></li>
+			<li>Experimental GL.iNet 21.02 feed: <span class="inline-code">https://starlink.problem-child.org/21.02-glinet/opkg</span></li>
+			<li>APK public key: <a href="https://starlink.problem-child.org/keys/apk.pem">/keys/apk.pem</a></li>
+			<li>OPKG public key: <a href="https://starlink.problem-child.org/keys/opkg.pub">/keys/opkg.pub</a></li>
+			<li>OPKG key fingerprint: <span class="inline-code">@OPKG_FINGERPRINT@</span></li>
+		</ul>
+	</details>
+	<details>
+		<summary>Compatibility and technical notes</summary>
+		<ul>
+			<li>The package is architecture-independent and works on the supported OpenWrt releases regardless of router CPU.</li>
+			<li>OpenWrt 25.12 and newer use <strong>apk</strong>. OpenWrt 24.10 and earlier use <strong>opkg</strong>. Do not mix them.</li>
+			<li>The GL.iNet stock 21.02 channel is experimental because vendor LuCI and firewall packages differ from standard OpenWrt.</li>
+			<li>Ocean Mode blocks the repository hostname while enabled. Package updates must be done with Ocean Mode turned off.</li>
+		</ul>
+	</details>
+	<details>
+		<summary>Compatibility aliases</summary>
+		<p>These old convenience paths remain available:</p>
+		<ul>
+			<li><span class="inline-code">https://starlink.problem-child.org/apk/packages.adb</span></li>
+			<li><span class="inline-code">https://starlink.problem-child.org/opkg</span></li>
+		</ul>
+		<p>Prefer the versioned feeds listed above.</p>
+	</details>
+
+	<p class="footer">
+		Ocean Mode is provided as-is. Test it at the dock before relying on it offshore.<br>
+		<a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">Report a bug or request a service</a>
+		· <a href="https://www.buymeacoffee.com/night199uk" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+	</p>
+</main>
+<script>
+(function () {
+	document.querySelectorAll('pre').forEach(function (pre) {
+		var wrap = document.createElement('div');
+		wrap.className = 'code-wrap';
+		pre.parentNode.insertBefore(wrap, pre);
+		wrap.appendChild(pre);
+
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'copy-btn';
+		btn.textContent = 'Copy';
+
+		btn.addEventListener('click', function () {
+			var text = pre.innerText.replace(/\s+$/, '');
+			var done = function () {
+				btn.textContent = 'Copied';
+				setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done).catch(function () {
+					btn.textContent = 'Select and copy';
+					setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+				});
+			} else {
+				btn.textContent = 'Select and copy';
+				setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+			}
+		});
+
+		wrap.appendChild(btn);
+	});
+})();
+</script>
+</body>
+</html>

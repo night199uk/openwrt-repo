@@ -1,0 +1,8 @@
+*.ipk
+*.apk
+*.sig
+*.tar.gz
+build/
+dist/
+repo/
+.tools/

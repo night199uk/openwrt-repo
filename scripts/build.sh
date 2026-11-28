@@ -58,7 +58,9 @@ build_format() {
 			echo "error: project not found: $name" >&2
 			exit 1
 		}
-		prebuild_project "$dir"
+		if [ "${SKIP_PREBUILD:-0}" != 1 ]; then
+			prebuild_project "$dir"
+		fi
 		PROJECT_DIR=$dir "$SCRIPT_DIR/build-$format.sh"
 	done
 }
@@ -74,8 +76,8 @@ case "${1:-}" in
 		;;
 	all|packages)
 		shift
-		build_format ipk "$@"
-		build_format apk "$@"
+		SKIP_PREBUILD=0 build_format ipk "$@"
+		SKIP_PREBUILD=1 build_format apk "$@"
 		;;
 	install-apk-tools)
 		shift

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Starlink Offshore OpenWrt Packages</title>
+<title>Ocean Mode OpenWrt Packages</title>
 <style>
 	:root {
 		color-scheme: light dark;
@@ -257,7 +257,7 @@
 		<h2>Need a service or found a bug?</h2>
 		<p>Tell us what you need. Open an issue on GitHub to request a new site or domain for Ocean Mode, or to report a problem.</p>
 		<p>
-			<a class="button-link" href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">
+			<a class="button-link" href="https://github.com/night199uk/openwrt-ocean-mode/issues" target="_blank" rel="noopener noreferrer">
 				Open the Ocean Mode issue tracker <span aria-hidden="true">→</span>
 			</a>
 		</p>
@@ -280,7 +280,7 @@
 			<strong>Using another OpenWrt router?</strong>
 			Ocean Mode is designed to work on any OpenWrt-enabled router, not only GL.iNet.
 			If you test it on a different model, please
-			<a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">open an issue</a>
+			<a href="https://github.com/night199uk/openwrt-ocean-mode/issues" target="_blank" rel="noopener noreferrer">open an issue</a>
 			or
 			<a href="mailto:chris+starlink@problem-child.org?subject=Ocean%20Mode%20router%20feedback&amp;body=Router%20model%3A%0AOpenWrt%20version%3A%0AWhat%20worked%3A%0AWhat%20did%20not%20work%3A">send us feedback</a>
 			with the router model and OpenWrt version so we can add it to the supported list.
@@ -310,7 +310,7 @@
 			<div class="benefit">
 				<strong>Your own services</strong>
 				Add extra domain names to the Custom Domains list if something you need is missing, or
-				<a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">request it on GitHub</a>.
+				<a href="https://github.com/night199uk/openwrt-ocean-mode/issues" target="_blank" rel="noopener noreferrer">request it on GitHub</a>.
 			</div>
 		</div>
 	</section>
@@ -330,7 +330,7 @@
 		<h2>SignalK Router Bridge</h2>
 		<p>Publishes CPU load, memory, uptime, and per-interface throughput from the router to a SignalK server as SignalK deltas. It discovers SignalK by mDNS or uses a URL you provide, and supports the SignalK access-request flow.</p>
 		<p><strong>Architecture:</strong> <span class="inline-code">aarch64_generic</span> only. After adding the feed below, install it with <span class="inline-code">apk add luci-app-signalk</span> or <span class="inline-code">opkg install luci-app-signalk</span>.</p>
-		<p class="small">The SignalK server must allow device access requests, or you can paste an existing read/write token into the LuCI form.</p>
+		<p class="small">The SignalK server must allow device access requests. The router stores the approved token automatically.</p>
 	</section>
 
 	<section class="card">
@@ -486,7 +486,7 @@ opkg install luci-app-ocean-mode</code></pre>
 		<li><strong>You need to update Ocean Mode:</strong> turn Ocean Mode off first. While it is on, the router blocks the update server to save data.</li>
 		<li><strong>You cannot log in to the router:</strong> use the router’s normal recovery method or ask for help. Do not reinstall firmware unless you are sure what you are doing.</li>
 		<li><strong>You are not sure which version you have:</strong> stop and ask before installing.</li>
-		<li><strong>Something is broken or a service is missing:</strong> <a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a> and include your router model, OpenWrt version, and what you tried.</li>
+		<li><strong>Something is broken or a service is missing:</strong> <a href="https://github.com/night199uk/openwrt-ocean-mode/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a> and include your router model, OpenWrt version, and what you tried.</li>
 	</ul>
 
 	<h2>Keeping Ocean Mode up to date</h2>
@@ -543,7 +543,7 @@ opkg upgrade luci-app-ocean-mode</code></pre>
 
 	<p class="footer">
 		Ocean Mode is provided as-is. Test it at the dock before relying on it offshore.<br>
-		<a href="https://github.com/night199uk/openwrt-starlink-offshore/issues" target="_blank" rel="noopener noreferrer">Report a bug or request a service</a>
+		<a href="https://github.com/night199uk/openwrt-ocean-mode/issues" target="_blank" rel="noopener noreferrer">Report a bug or request a service</a>
 		· <a href="https://www.buymeacoffee.com/night199uk" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
 	</p>
 </main>
